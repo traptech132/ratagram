@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Build output. dist/ also holds ffmpeg.exe, which is over GitHub's 100 MB
+# per-file limit, so it must never be committed.
+build/
+dist/
+*.spec
+
+# Configuration. A live config carries the bot token, so only the example is
+# tracked; the pattern covers ratagram.env and any *.env dropped beside a build.
+*.env
+!*.env.example
+
+# Local artifacts
+*.log
+*.png
+*.mp4
+*.zip
+downloads/
+uploads/
+ratagram-cert.pem
+ratagram-key.pem
