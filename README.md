@@ -383,6 +383,7 @@ ratagram-diag.py      Polls the bot and logs the HTTP status of every call
 build.py              PyInstaller wrapper, config template, ffmpeg staging
 ratagram.env.example  Configuration template with placeholders
 test_*.py             Test suites
+assets/demo.gif       README banner
 ```
 
 ## Testing
