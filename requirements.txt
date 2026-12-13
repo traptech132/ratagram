@@ -1,5 +1,5 @@
-# Core tools (ratagram_common.py, ratagram-client.py, ratagram-server.py) use only the
-# Python standard library. pystyle is an optional cosmetic dependency.
+# Core tools (common.py, client.py, server.py) use only the Python standard
+# library. pystyle is an optional cosmetic dependency.
 #
 # These are requirements for the operator's machine. To produce an agent that
 # runs on a host with no Python, install PyInstaller on the build machine only:
@@ -9,6 +9,6 @@
 # runs, and the point of build.py is that the target needs none of them.
 pystyle>=3.1.2; python_version < "4.0"
 
-# Required only by ratagram-tg.py
+# Required only by tg.py
 requests>=2.31.0
 pillow>=10.0.0
