@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/demo.gif" alt="Ratagram" width="640">
+</p>
+
 # Ratagram
 
 A Telegram-controlled remote administration tool, plus a classic TCP client/server
