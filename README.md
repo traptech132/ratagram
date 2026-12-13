@@ -414,6 +414,15 @@ run from source.
 
 ## Credits and licence
 
-MIT licensed; see [LICENSE](LICENSE). Ratagram is a maintained fork of an
-MIT-licensed Telegram RAT by kraloveckey, whose copyright notice is retained in the
-licence file as the MIT terms require.
+MIT licensed; see [LICENSE](LICENSE). The licence carries a copyright line for the
+current work (2026) and one for the project it started from (2024).
+
+Ratagram began as a fork of an MIT-licensed Telegram RAT by
+[kraloveckey](https://github.com/kraloveckey/blaze-rat). What remains of that code
+is small: the current Python is 7,966 lines against 445 in the upstream snapshot,
+the longest contiguous block of shared lines is three lines of imports and
+`continue` statements, and the original ASCII banner has been replaced. The
+upstream notice is kept as attribution for the parts that originated there, which
+is what the MIT terms ask for and what keeps the provenance of the project honest.
+No code from the original is required to run Ratagram, and nothing in it is
+licensed differently from the rest.
