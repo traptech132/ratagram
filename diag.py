@@ -1,6 +1,6 @@
-"""Diagnostic poller: same handler as ratagram-tg.py, but logs every API response.
+"""Diagnostic poller: same handler as tg.py, but logs every API response.
 
-    RATAGRAM_TG_TOKEN=... RATAGRAM_TG_CHAT=... python -u ratagram-diag.py [seconds]
+    RATAGRAM_TG_TOKEN=... RATAGRAM_TG_CHAT=... python -u diag.py [seconds]
 
 Prints the HTTP status of each getUpdates call and every update it receives, so
 a 409 conflict or a silent failure is visible instead of looking like silence.
@@ -12,7 +12,7 @@ import sys
 import time
 
 REPO = os.path.dirname(os.path.abspath(__file__))
-spec = importlib.util.spec_from_file_location("ratagram_tg", os.path.join(REPO, "ratagram-tg.py"))
+spec = importlib.util.spec_from_file_location("tg", os.path.join(REPO, "tg.py"))
 tg = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(tg)
 

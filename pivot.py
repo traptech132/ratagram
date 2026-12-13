@@ -32,7 +32,7 @@ import struct
 import threading
 from contextlib import suppress
 
-from ratagram_common import ProtocolError, recv_exact, recv_msg, send_msg
+from common import ProtocolError, recv_exact, recv_msg, send_msg
 
 CHUNK = 65536
 DIAL_TIMEOUT = 20.0

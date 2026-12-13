@@ -31,7 +31,6 @@ you own, or engagements where you have written permission.
 - [Standalone builds](#standalone-builds)
 - [Design notes](#design-notes)
 - [Project layout](#project-layout)
-- [Testing](#testing)
 - [Known limitations](#known-limitations)
 - [Changelog](#changelog)
 
@@ -46,13 +45,13 @@ cd ratagram
 
 ## Two channels
 
-| | Telegram sidecar (`ratagram-tg.py`) | TCP client/server (`ratagram-client.py`) |
+| | Telegram sidecar (`tg.py`) | TCP client/server (`client.py`) |
 | --- | --- | --- |
 | Transport | Bot API over HTTPS | Direct TCP, optional TLS |
 | Listening port on the target | none | none (the client dials out) |
 | Reaches the target through NAT | yes | yes, if the server is reachable |
 | Extra capabilities | screen, recording, clipboard, popups, Wi-Fi | SOCKS5 pivot, port forwarding |
-| Configuration | `ratagram.env` beside the executable | environment variables |
+| Configuration | `.env` beside the executable | environment variables |
 
 They are independent programs. The sidecar is the simpler deployment: the target
 opens no port and only needs outbound HTTPS to `api.telegram.org`.
@@ -87,7 +86,7 @@ executable, the target needs no Python at all.
 
 1. Create a bot with [@BotFather](https://t.me/BotFather) and get the token.
 2. Get your own numeric chat id from [@my_id_bot](https://t.me/my_id_bot).
-3. Put both values in `ratagram.env` next to the script or executable:
+3. Put both values in `.env` next to the script or executable:
 
 ```
 RATAGRAM_TG_TOKEN=123456789:AA...your-token...
@@ -97,7 +96,7 @@ RATAGRAM_TG_CHAT=123456789
 4. Start it:
 
 ```
-python ratagram-tg.py
+python tg.py
 ```
 
 The sidecar refuses to start while the values are still placeholders, and names
@@ -112,7 +111,7 @@ message from any other chat is ignored, so finding the bot is not enough to use 
 ```
 set RATAGRAM_BIND=0.0.0.0
 set RATAGRAM_TOKEN=choose-a-long-random-value
-python ratagram-server.py
+python server.py
 ```
 
 On the target:
@@ -120,7 +119,7 @@ On the target:
 ```
 set RATAGRAM_HOST=203.0.113.10
 set RATAGRAM_TOKEN=choose-a-long-random-value
-python ratagram-client.py
+python client.py
 ```
 
 In the console, `targets` lists connections, `session <n>` opens a shell, `q`
@@ -139,7 +138,7 @@ returns to the server menu, and `exit` stops the server.
 | `RATAGRAM_TG_TOKEN` | sidecar | *(none)* | Bot API token |
 | `RATAGRAM_TG_CHAT` | sidecar | *(none)* | The only chat id allowed to send commands |
 | `RATAGRAM_TG_LOG` | sidecar | `ratagram-tg.log` | Log path; used automatically in windowless builds |
-| `RATAGRAM_CONFIG` | sidecar | `ratagram.env` | Config file to read instead of the default |
+| `RATAGRAM_CONFIG` | sidecar | `.env` | Config file to read instead of the default |
 | `RATAGRAM_SHELL_TIMEOUT` | sidecar | `120` | Seconds before a wedged hidden shell is killed |
 | `RATAGRAM_FFMPEG` | sidecar | *(auto)* | Explicit ffmpeg path for recording |
 | `RATAGRAM_RECORD_DIR` | sidecar | *(temp)* | Keep recordings here instead of deleting them |
@@ -250,7 +249,7 @@ concurrent execution would corrupt `cd` for everything else.
   `yuv420p`, a one-second keyframe interval for scrubbing, and `+faststart` so the
   index precedes the media and playback starts immediately. The H.264 level is left
   to the encoder so the label always matches the frame size.
-- **Without ffmpeg**: the MP4 container is written directly (`ratagram_mp4.py`), one
+- **Without ffmpeg**: the MP4 container is written directly (`mp4.py`), one
   JPEG sample per frame with real capture timestamps, and the reply says so. That
   variant is MJPEG-in-MP4: VLC and Telegram play it, phone galleries show it black.
 
@@ -327,7 +326,7 @@ python build.py --ffmpeg            # also copy ffmpeg beside the artifact
 a dropped binary runs on a host with no Python installed.
 
 The Telegram build is **windowless by default**: `sys.stdout` is `None`, so the
-payload writes to `ratagram-tg.log` beside itself, and it writes a `ratagram.env`
+payload writes to `ratagram-tg.log` beside itself, and it writes a `.env`
 template with placeholders next to the artifact. Two properties of `--onefile`:
 
 | | `--onefile` | `--onedir` |
@@ -364,40 +363,26 @@ version control: build locally with `--ffmpeg`.
   otherwise fight over `getUpdates` and produce `409 Conflict` for both.
 - **Replies are checked.** Output over the message limit is split, and a chunk the
   API rejects with `429` is retried after the advertised `retry_after`.
-- **Config is a file, not a build constant.** The token is read from `ratagram.env`
+- **Config is a file, not a build constant.** The token is read from `.env`
   at startup, so one executable serves any bot and no secret is compiled in.
 
 ## Project layout
 
 ```
-ratagram-tg.py        Telegram sidecar: bot loop, command router, hidden shell
-ratagram-client.py    TCP agent: handshake, commands, persist/privesc/pivot
-ratagram-server.py    Operator console: session manager, shell, pivot control
-ratagram_common.py    Framing, run_command, process-tree kill, safe filenames
-ratagram_tls.py       Certificate generation, contexts, fingerprint pinning
-ratagram_persist.py   Persistence methods per platform, single-instance mutex
-ratagram_privesc.py   Enumeration, UAC techniques, SYSTEM token theft
-ratagram_pivot.py     SOCKS5 and port forwarding over the C2 channel
-ratagram_mp4.py       MP4 writer used when ffmpeg is absent
-ratagram-diag.py      Polls the bot and logs the HTTP status of every call
-build.py              PyInstaller wrapper, config template, ffmpeg staging
-ratagram.env.example  Configuration template with placeholders
-test_*.py             Test suites
-assets/demo.gif       README banner
+tg.py            Telegram sidecar: bot loop, command router, hidden shell
+client.py        TCP agent: handshake, commands, persist/privesc/pivot
+server.py        Operator console: session manager, shell, pivot control
+common.py        Framing, run_command, process-tree kill, safe filenames
+tls.py           Certificate generation, contexts, fingerprint pinning
+persist.py       Persistence methods per platform, single-instance mutex
+privesc.py       Enumeration, UAC techniques, SYSTEM token theft
+pivot.py         SOCKS5 and port forwarding over the C2 channel
+mp4.py           MP4 writer used when ffmpeg is absent
+diag.py          Polls the bot and logs the HTTP status of every call
+build.py         PyInstaller wrapper, config template, ffmpeg staging
+.env.example     Configuration template with placeholders
+assets/demo.gif  README banner
 ```
-
-## Testing
-
-```
-python test_ratagram.py         # 76   protocol, framing, reconnects, kill
-python test_capabilities.py     # 26   TLS, pivot through real SOCKS5, privesc
-python test_frozen.py           # 11   frozen binary speaks the protocol, no Python
-python test_telegram.py         # 148  sidecar: gate, splitting, shell, record
-python test_telegram.py --live  # the above plus a real API round trip
-```
-
-261 checks in total. `test_frozen.py` needs a built `dist/ratagram.exe`; the rest
-run from source.
 
 ## Known limitations
 

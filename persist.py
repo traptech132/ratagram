@@ -12,9 +12,9 @@ macOS     ``launchd`` (LaunchAgent)
 
 Run directly for a quick check::
 
-    python ratagram_persist.py status
-    python ratagram_persist.py install [method]
-    python ratagram_persist.py uninstall
+    python persist.py status
+    python persist.py install [method]
+    python persist.py uninstall
 """
 
 from __future__ import annotations

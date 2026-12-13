@@ -14,9 +14,9 @@ import sys
 import threading
 from contextlib import suppress
 
-import ratagram_pivot
-import ratagram_tls
-from ratagram_common import (
+import pivot
+import tls
+from common import (
     ProtocolError,
     recv_file,
     recv_msg,
@@ -227,10 +227,10 @@ def handle_connection(sock, addr, tls_context=None):
         return
 
     role = str(info.get("role") or "client")
-    if role == ratagram_pivot.ROLE_PIVOT:
+    if role == pivot.ROLE_PIVOT:
         attach_pivot_control(info, sock, addr)
         return
-    if role == ratagram_pivot.ROLE_STREAM:
+    if role == pivot.ROLE_STREAM:
         deliver_pivot_stream(info, sock, addr)
         return
 
@@ -340,25 +340,25 @@ def handle_pivot_command(session, remainder):
     # Create the hub before asking the client, so its control channel has
     # somewhere to attach the moment it arrives.
     if session.pivot_hub is None or not session.pivot_hub.connected:
-        session.pivot_hub = ratagram_pivot.PivotHub(session.client_id, log=print)
+        session.pivot_hub = pivot.PivotHub(session.client_id, log=print)
         send_msg(session.sock, {"cmd": "pivot", "action": "start"})
         reply = read_reply(session)
         if reply.get("type") == "error":
             print("[!] %s" % (reply.get("text") or "client refused pivot"))
             return
-        if not session.pivot_hub.wait_control(ratagram_pivot.CONTROL_WAIT):
+        if not session.pivot_hub.wait_control(pivot.CONTROL_WAIT):
             print("[!] client did not open a pivot control channel")
             return
 
     try:
         if sub == "socks":
-            port = int(parts[1]) if len(parts) > 1 else ratagram_pivot.DEFAULT_SOCKS_PORT
-            frontend = ratagram_pivot.Socks5Frontend(session.pivot_hub, port=port, log=print)
+            port = int(parts[1]) if len(parts) > 1 else pivot.DEFAULT_SOCKS_PORT
+            frontend = pivot.Socks5Frontend(session.pivot_hub, port=port, log=print)
         elif sub == "forward":
             if len(parts) < 4:
                 print("[!] usage: pivot forward <local-port> <host> <remote-port>")
                 return
-            frontend = ratagram_pivot.ForwardFrontend(
+            frontend = pivot.ForwardFrontend(
                 session.pivot_hub, int(parts[1]), parts[2], int(parts[3]), log=print
             )
         else:
@@ -524,16 +524,16 @@ def main():
         print(tint("[!] No RATAGRAM_TOKEN set: any client that reaches this port is trusted."))
 
     tls_context = None
-    if ratagram_tls.enabled():
+    if tls.enabled():
         try:
-            fingerprint = ratagram_tls.ensure_cert()
-            tls_context = ratagram_tls.server_context()
-        except (ratagram_tls.TLSError, OSError) as exc:
+            fingerprint = tls.ensure_cert()
+            tls_context = tls.server_context()
+        except (tls.TLSError, OSError) as exc:
             print("[!] TLS setup failed: %s" % exc)
             with suppress(OSError):
                 server.close()
             return 1
-        print("[*] TLS enabled (certificate %s)" % os.path.abspath(ratagram_tls.cert_path()))
+        print("[*] TLS enabled (certificate %s)" % os.path.abspath(tls.cert_path()))
         print("[*] client pin: RATAGRAM_TLS_PIN=%s" % fingerprint)
 
     thread = threading.Thread(target=accept_loop, args=(server, tls_context), daemon=True)

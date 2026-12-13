@@ -11,10 +11,12 @@ build/
 dist/
 *.spec
 
-# Configuration. A live config carries the bot token, so only the example is
-# tracked; the pattern covers ratagram.env and any *.env dropped beside a build.
+# Configuration. A live .env carries the bot token, so only the example is
+# tracked.
 *.env
-!*.env.example
+
+# Test suites are kept locally, not published.
+test_*.py
 
 # Local artifacts
 *.log

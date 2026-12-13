@@ -6,7 +6,7 @@
     python build.py --onedir        # folder build (no temp extraction)
 
 PyInstaller bundles the interpreter and the stdlib into the binary, so the
-target host needs nothing installed. Ratagram relies on this: `ratagram_persist`
+target host needs nothing installed. Ratagram relies on this: `persist`
 detects a frozen build via `sys.frozen` and writes the executable itself into
 the persistence entry instead of an interpreter path.
 
@@ -35,8 +35,8 @@ DEFAULT_NAME = "ratagram"
 # needs its own build.
 # entry point -> (source file, default artifact basename)
 ENTRIES = {
-    "client": ("ratagram-client.py", "ratagram"),
-    "telegram": ("ratagram-tg.py", "ratagram-tg"),
+    "client": ("client.py", "ratagram"),
+    "telegram": ("tg.py", "ratagram-tg"),
 }
 
 
@@ -97,7 +97,7 @@ def _ship_config(outdir):
     blank file gives no hint about what belongs in it. The payload refuses to
     poll with these values still in place instead of failing as a 401 loop.
     """
-    dest = os.path.join(outdir, "ratagram.env")
+    dest = os.path.join(outdir, ".env")
     if os.path.exists(dest):
         print("config kept as edited: %s" % dest)
         return dest
